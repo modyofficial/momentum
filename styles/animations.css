@@ -1,0 +1,248 @@
+/* ==========================================================================
+   ANIMATIONS — Keyframes, WAAPI Helpers, Page Transitions
+   ========================================================================== */
+
+/* ---- Preloader ---- */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-preloader);
+  background: radial-gradient(circle at center, #0a0512 0%, var(--void) 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  transition: opacity var(--duration-slower) var(--ease-smooth),
+              transform var(--duration-slower) var(--ease-smooth),
+              visibility var(--duration-slower);
+}
+
+#preloader.done {
+  opacity: 0;
+  transform: scale(1.02);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-content { text-align: center; }
+
+.preloader-core {
+  position: relative;
+  width: clamp(160px, 35vw, 220px);
+  height: clamp(160px, 35vw, 220px);
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.core-ring {
+  position: absolute;
+  border: 1px solid rgba(255, 176, 0, 0.3);
+  border-radius: 50%;
+  animation: ringSpin 20s linear infinite;
+}
+
+.core-ring:nth-child(1) { width: 100%; height: 100%; animation-duration: 20s; }
+.core-ring:nth-child(2) { width: 70%; height: 70%; animation-duration: 15s; animation-direction: reverse; }
+.core-ring:nth-child(3) { width: 40%; height: 40%; animation-duration: 12s; }
+
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+
+.core-label {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.1em;
+  position: relative;
+  z-index: 1;
+}
+
+.preloader-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(300px, 80vw);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.progress-bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--amber), var(--cyan));
+  box-shadow: 0 0 20px var(--amber);
+  animation: progressFill 2.8s var(--ease-smooth) forwards;
+}
+
+@keyframes progressFill { to { width: 100%; } }
+
+.progress-text {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--cyan);
+}
+
+/* ---- Page Load Stagger ---- */
+.page-load .hero-title .kinetic-word,
+.page-load .hero-alias,
+.page-load .hero-role,
+.page-load .hero-bio,
+.page-load .hero-cta,
+.page-load .terminal-strip,
+.page-load .visual-meta,
+.page-load .scroll-indicator {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.page-load.loaded .hero-title .kinetic-word { animation: wordReveal 0.7s var(--ease-smooth) forwards; }
+.page-load.loaded .hero-alias { animation: fadeSlideUp 0.6s var(--ease-smooth) 0.1s forwards; }
+.page-load.loaded .hero-role { animation: fadeSlideUp 0.6s var(--ease-smooth) 0.15s forwards; }
+.page-load.loaded .hero-bio { animation: fadeSlideUp 0.6s var(--ease-smooth) 0.2s forwards; }
+.page-load.loaded .hero-cta { animation: fadeSlideUp 0.6s var(--ease-smooth) 0.25s forwards; }
+.page-load.loaded .terminal-strip { animation: fadeSlideUp 0.6s var(--ease-smooth) 0.3s forwards; }
+.page-load.loaded .visual-meta { animation: fadeSlideUp 0.6s var(--ease-smooth) 0.35s forwards; }
+.page-load.loaded .scroll-indicator { animation: fadeIn 0.8s var(--ease-smooth) 0.6s forwards; }
+
+@keyframes wordReveal {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---- Scroll Reveal ---- */
+.reveal-element { opacity: 0; transform: translateY(40px); }
+.reveal-element.is-visible { opacity: 1; transform: translateY(0); transition: opacity 0.8s var(--ease-smooth), transform 0.8s var(--ease-smooth); }
+
+/* Stagger children */
+.stagger-children > * { opacity: 0; transform: translateY(20px); }
+.stagger-children.visible > * { animation: staggerReveal 0.6s var(--ease-smooth) forwards; }
+.stagger-children.visible > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children.visible > *:nth-child(2) { animation-delay: 80ms; }
+.stagger-children.visible > *:nth-child(3) { animation-delay: 160ms; }
+.stagger-children.visible > *:nth-child(4) { animation-delay: 240ms; }
+.stagger-children.visible > *:nth-child(5) { animation-delay: 320ms; }
+.stagger-children.visible > *:nth-child(6) { animation-delay: 400ms; }
+
+@keyframes staggerReveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Micro-interactions ---- */
+@keyframes press { 0% { transform: scale(1); } 50% { transform: scale(0.96); } 100% { transform: scale(1); } }
+
+.press { animation: press 0.12s var(--ease-spring); }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* ---- Modal Entrance ---- */
+@keyframes modalEnter {
+  from { opacity: 0; transform: scale(0.95) translateY(16px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-backdrop.open .modal-box { animation: modalEnter var(--duration-slower) var(--ease-spring); }
+
+/* ---- Command Palette ---- */
+@keyframes paletteEnter {
+  from { opacity: 0; transform: scale(0.98) translateY(-8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+#cmdModal.open .cmd-box { animation: paletteEnter var(--duration-base) var(--ease-spring); }
+
+/* ---- Toast ---- */
+@keyframes toastEnter {
+  from { opacity: 0; transform: translateX(-50%) translateY(-1rem); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+#toast.show { animation: toastEnter var(--duration-base) var(--ease-spring); }
+
+/* ---- Cursor ---- */
+@keyframes cursorPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+  50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+}
+
+/* ---- Hero 3D Idle Animation ---- */
+@keyframes heroIdleFloat {
+  0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
+  25% { transform: translateY(-8px) rotateX(0.02rad) rotateY(-0.02rad); }
+  50% { transform: translateY(0) rotateX(0) rotateY(0); }
+  75% { transform: translateY(4px) rotateX(-0.01rad) rotateY(0.01rad); }
+}
+
+/* ---- Particle Float ---- */
+@keyframes particleFloat {
+  0%, 100% { transform: translateY(0) translateZ(0); }
+  50% { transform: translateY(-15px) translateZ(10px); }
+}
+
+/* ---- Number Count Up ---- */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.count-up { animation: countUp 0.6s var(--ease-smooth) forwards; }
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .preloader-core .core-ring { animation: none; }
+  .progress-bar::after { animation: none; width: 100%; }
+  .page-load.loaded .hero-title .kinetic-word,
+  .page-load.loaded .hero-alias,
+  .page-load.loaded .hero-role,
+  .page-load.loaded .hero-bio,
+  .page-load.loaded .hero-cta,
+  .page-load.loaded .terminal-strip,
+  .page-load.loaded .visual-meta,
+  .page-load.loaded .scroll-indicator {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .reveal-element { opacity: 1; transform: none; }
+  .stagger-children > * { opacity: 1; transform: none; }
+  .live-indicator { animation: none; opacity: 1; }
+  .scroll-indicator { animation: none; }
+}
