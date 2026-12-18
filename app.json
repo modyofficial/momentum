@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Momentum",
+    "slug": "momentum",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "momentum",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.momentum.habits",
+      "infoPlist": {
+        "NSCalendarsUsageDescription": "Momentum reads your calendar events to avoid scheduling habits during busy meetings.",
+        "NSHealthShareUsageDescription": "Momentum reads sleep and HRV metrics to personalize your daily energy curve."
+      }
+    },
+    "android": {
+      "package": "com.momentum.habits",
+      "permissions": [
+        "READ_CALENDAR",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#0066FF"
+        }
+      ]
+    ],
+    "extra": {
+      "supportsRTL": true
+    }
+  }
+}
