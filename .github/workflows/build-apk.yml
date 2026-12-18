@@ -39,10 +39,23 @@ jobs:
             sed -i '/^android\.enableJetifier=/d' gradle.properties
             sed -i '/^android\.useAndroidX=/d' gradle.properties
             sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
-            printf 'android.useAndroidX=true\nandroid.enableJetifier=false\norg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m\n' >> gradle.properties
+            sed -i '/^android\.kotlinVersion=/d' gradle.properties
+            sed -i '/^kotlinVersion=/d' gradle.properties
+            printf 'android.useAndroidX=true\nandroid.enableJetifier=false\nandroid.kotlinVersion=1.9.25\nkotlinVersion=1.9.25\norg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m\n' >> gradle.properties
           fi
+          if [ -f "build.gradle" ]; then
+            sed -i 's/1\.9\.24/1.9.25/g' build.gradle
+            sed -i "s/'org\.jetbrains\.kotlin:kotlin-gradle-plugin'/'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'/g" build.gradle
+            sed -i 's/"org\.jetbrains\.kotlin:kotlin-gradle-plugin"/"org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25"/g' build.gradle
+          fi
+          for f in ../node_modules/react-native/gradle/libs.versions.toml ../node_modules/@react-native/gradle-plugin/gradle/libs.versions.toml; do
+            if [ -f "$f" ]; then
+              sed -i 's/kotlin = "1\.9\.24"/kotlin = "1.9.25"/g' "$f"
+            fi
+          done
+          grep -ni kotlin build.gradle gradle.properties || true
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon --stacktrace -Pandroid.kotlinVersion=1.9.25
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
