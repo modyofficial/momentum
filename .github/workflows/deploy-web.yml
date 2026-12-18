@@ -1,62 +1,47 @@
-name: Deploy Web to GitHub Pages
+name: Build Android APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [ "main" ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Configure baseUrl for GitHub Pages
+      - name: Generate Android folder (Expo Prebuild)
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Enable AndroidX & Build Debug APK
         run: |
-          REPO_NAME="${GITHUB_REPOSITORY#*/}"
-          node -e "
-            const fs = require('fs');
-            const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
-            cfg.expo.experiments = cfg.expo.experiments || {};
-            cfg.expo.experiments.baseUrl = '/${REPO_NAME}';
-            fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2));
-          "
+          cd android
+          if [ -f "gradle.properties" ]; then
+            grep -q "android.useAndroidX=true" gradle.properties || echo "android.useAndroidX=true" >> gradle.properties
+            grep -q "android.enableJetifier=true" gradle.properties || echo "android.enableJetifier=true" >> gradle.properties
+          fi
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Export Expo Web
-        run: npx expo export --platform web
-
-      - name: Add .nojekyll
-        run: touch dist/.nojekyll
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
-          path: ./dist
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: momentum-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
