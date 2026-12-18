@@ -30,14 +30,18 @@ jobs:
       - name: Generate Android folder (Expo Prebuild)
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Build Debug APK
+      - name: Enable AndroidX & Build Debug APK
         run: |
           cd android
+          if [ -f "gradle.properties" ]; then
+            grep -q "android.useAndroidX=true" gradle.properties || echo "android.useAndroidX=true" >> gradle.properties
+            grep -q "android.enableJetifier=true" gradle.properties || echo "android.enableJetifier=true" >> gradle.properties
+          fi
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: momentum-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/*.apk
