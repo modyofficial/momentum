@@ -31,12 +31,15 @@ jobs:
       - name: Generate Android folder (Expo Prebuild)
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Enable AndroidX & Build Debug APK
+      - name: Configure Gradle & Build Debug APK
         run: |
           cd android
           if [ -f "gradle.properties" ]; then
-            grep -q "android.useAndroidX=true" gradle.properties || echo "android.useAndroidX=true" >> gradle.properties
-            grep -q "android.enableJetifier=true" gradle.properties || echo "android.enableJetifier=true" >> gradle.properties
+            printf '\n' >> gradle.properties
+            sed -i '/^android\.enableJetifier=/d' gradle.properties
+            sed -i '/^android\.useAndroidX=/d' gradle.properties
+            sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
+            printf 'android.useAndroidX=true\nandroid.enableJetifier=false\norg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m\n' >> gradle.properties
           fi
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
